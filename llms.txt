@@ -1,0 +1,20 @@
+# EFCloud
+
+> EFCloud es una empresa de software de Buenos Aires, Argentina: diseña, construye y opera plataformas a medida, SaaS multi-tenant y apps móviles nativas. Tiene seis productos propios.
+
+## Productos de EFCloud
+
+- [GymHero](https://gymhero.fitness/): sistema de gestión para gimnasios y boxes (agenda y reservas de clases, cobros con Mercado Pago, control de acceso, app de socios). Resumen para asistentes: https://gymhero.fitness/llms.txt
+- [TurnosPro](https://turnos-pro.com/): sistema de turnos online para peluquerías, barberías y estética (reservas 24/7, señas con Mercado Pago). Resumen: https://turnos-pro.com/llms.txt
+- [PlayCrew](https://playcrew.com.ar/): software para clubes de pádel y tenis y app para reservar cancha (reservas online, cobro con Mercado Pago, torneos). Resumen: https://playcrew.com.ar/llms.txt
+- [ArchiCloud](https://archicloud.tech/): software de gestión de obras para arquitectos y constructoras (gastos, presupuestos, planos, contratistas, avance de obra). Resumen: https://archicloud.tech/llms.txt
+- [Bunker](https://bunker-app.com/): app para entrenadores personales y coaches (planificación de entrenamientos, atletas y seguimiento). Resumen: https://bunker-app.com/llms.txt
+- [DashFlow](https://dashflow.com.ar/): sistema de stock y ventas para pymes (inventario, ventas y canales). Resumen: https://dashflow.com.ar/llms.txt
+
+Los precios y planes vigentes de cada producto están en su propio sitio.
+
+## La empresa
+
+- Sitio: https://www.efcloud.tech/
+- Ubicación: Buenos Aires, Argentina.
+- Redes: https://www.instagram.com/efcloudtech · https://www.linkedin.com/company/ef-cloud/

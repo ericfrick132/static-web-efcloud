@@ -514,6 +514,7 @@ html.js .reveal.in { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .wa-float, .wa-float:hover { transition: none; transform: none; } }
 .platform-icons { display: inline-flex; align-items: center; gap: .45rem; color: var(--text-2); }
 .platform-icons svg { width: 17px; height: 17px; fill: currentColor; }
+.card-media.photo-media img { width: 100%; height: 100%; object-fit: cover; }
 .card-media.logo-media { background: #f4f4f6; }
 .card-media.logo-media img { width: auto; max-width: 52%; max-height: 34%; object-fit: contain; }
 .card-body { padding: 1.25rem 1.35rem 1.45rem; display: flex; flex-direction: column; gap: .55rem; flex: 1; }
@@ -659,6 +660,10 @@ dialog.lightbox.closing { animation: lb-out .3s var(--spring) forwards; }
       <span class="logo-chip"><img src="images/images/clientes/natural-nutrition.png" alt="Natural Nutrition" loading="lazy"></span>
       <span class="logo-chip"><img src="images/images/clientes/hchb.svg" alt="Homecare Homebase" loading="lazy"></span>
       <span class="logo-chip"><img src="images/images/clientes/titleist.svg" alt="Titleist" loading="lazy"></span>
+      <span class="logo-chip"><img src="images/images/clientes/katoen-natie.png" alt="Katoen Natie" loading="lazy"></span>
+      <span class="logo-chip"><img src="images/images/clientes/financial-times.svg" alt="Financial Times" loading="lazy"></span>
+      <span class="logo-chip"><img class="tall" src="images/images/clientes/milwaukee-tool.svg" alt="Milwaukee Tool" loading="lazy"></span>
+      <span class="logo-chip"><img src="images/images/clientes/foraged.svg" alt="Foraged" loading="lazy"></span>
       <span class="logo-chip"><img src="images/images/clientes/sevel.svg" alt="Grupo Sevel" loading="lazy"></span>
       <span class="logo-chip"><img src="images/images/clientes/casablanca.png" alt="Casablanca" loading="lazy"></span>
       <span class="logo-chip"><img src="images/images/clientes/zoro.png" alt="Zoro" loading="lazy"></span>
@@ -682,6 +687,10 @@ dialog.lightbox.closing { animation: lb-out .3s var(--spring) forwards; }
       <span class="logo-chip"><img src="images/images/clientes/natural-nutrition.png" alt="" loading="lazy"></span>
       <span class="logo-chip"><img src="images/images/clientes/hchb.svg" alt="" loading="lazy"></span>
       <span class="logo-chip"><img src="images/images/clientes/titleist.svg" alt="" loading="lazy"></span>
+      <span class="logo-chip"><img src="images/images/clientes/katoen-natie.png" alt="" loading="lazy"></span>
+      <span class="logo-chip"><img src="images/images/clientes/financial-times.svg" alt="" loading="lazy"></span>
+      <span class="logo-chip"><img class="tall" src="images/images/clientes/milwaukee-tool.svg" alt="" loading="lazy"></span>
+      <span class="logo-chip"><img src="images/images/clientes/foraged.svg" alt="" loading="lazy"></span>
       <span class="logo-chip"><img src="images/images/clientes/sevel.svg" alt="" loading="lazy"></span>
       <span class="logo-chip"><img src="images/images/clientes/casablanca.png" alt="" loading="lazy"></span>
       <span class="logo-chip"><img src="images/images/clientes/zoro.png" alt="" loading="lazy"></span>
@@ -724,7 +733,7 @@ dialog.lightbox.closing { animation: lb-out .3s var(--spring) forwards; }
 
 <!-- ============================ CLIENTES ============================ -->
 <section class="section" id="para-clientes">
-  <div class="section-head reveal"><h2>Proyectos para clientes</h2><span class="count">15 entregas</span></div>
+  <div class="section-head reveal"><h2>Proyectos para clientes</h2><span class="count">17 entregas</span></div>
   <p class="intro reveal">Desde fintech regulada hasta ERPs operativos a medida: software llave en mano, entregado y corriendo en producción.</p>
 
   <div class="grid" id="grid-clientes">
@@ -765,6 +774,32 @@ dialog.lightbox.closing { animation: lb-out .3s var(--spring) forwards; }
         <p class="desc">Desarrollo sobre la plataforma de assessment "Body-Swing Connection": microservicios .NET 10 y admin en Angular 20 que convierten evaluaciones físicas y de swing de golf en programas de ejercicios prescritos.</p>
         <ul class="stack"><li>.NET 10</li><li>Angular 20</li><li>EF Core</li><li>Datadog</li></ul>
         <div class="card-foot"><span class="offline">Cliente en Estados Unidos</span></div>
+      </div>
+    </article>
+
+    <article class="card reveal" data-cat="client" data-slug="katoen-natie" data-name="Katoen Natie">
+      <div class="card-media no-shot photo-media"><img src="images/portfolio/katoen-natie.jpg" alt="Depósito de Katoen Natie en el puerto de Amberes, Bélgica" loading="lazy" decoding="async"></div>
+      <div class="card-body">
+        <h3><span class="title-logo"><img src="images/images/clientes/katoen-natie.png" alt="" loading="lazy" decoding="async"></span>Katoen Natie <span class="badge neutral">Logística</span> <span class="badge neutral">Bélgica</span></h3>
+        <p class="scale">Facturación anual: EUR 3.200M · más de 18.000 empleados</p>
+        <p class="tagline">La terminal de trenes de un gigante belga de la logística.</p>
+        <p class="desc">Desarrollo de la aplicación que gestiona la playa ferroviaria de su terminal en Bélgica: migración de un .NET antiguo a Azure y funciones nuevas para ampliar la operación.</p>
+        <ul class="stack"><li>.NET</li><li>Azure</li></ul>
+        <div class="card-foot"><span class="offline">Cliente en Bélgica</span></div>
+      </div>
+    </article>
+
+    <article class="card reveal" data-cat="client" data-slug="foraged" data-name="Foraged" data-url="https://www.foraged.com" data-urllabel="foraged.com">
+      <button class="card-media" aria-label="Ver capturas de Foraged">
+        <span class="desktop-frame"><img src="images/portfolio/foraged-desktop.jpg" alt="Home de Foraged en desktop" loading="lazy" decoding="async"></span>
+        <span class="phone-frame"><img src="images/portfolio/foraged-mobile.jpg" alt="Foraged en mobile" loading="lazy" decoding="async"></span>
+      </button>
+      <div class="card-body">
+        <h3><span class="title-logo"><img src="images/images/clientes/foraged.svg" alt="" loading="lazy" decoding="async"></span>Foraged <span class="badge">E-commerce</span> <span class="badge neutral">EE.UU.</span></h3>
+        <p class="tagline">El marketplace de alimentos silvestres y especiales de Estados Unidos.</p>
+        <p class="desc">E-commerce donde recolectores, granjeros y productores artesanales venden directo al público: hongos, trufas, mariscos y otros ingredientes difíciles de conseguir, con catálogo por categorías, alta de vendedores, cupones y envío a domicilio.</p>
+        <ul class="stack"><li>Next.js</li><li>Stripe</li></ul>
+        <div class="card-foot"><a class="visit" href="https://www.foraged.com" target="_blank" rel="noopener">foraged.com</a></div>
       </div>
     </article>
 

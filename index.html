@@ -357,8 +357,22 @@ footer { max-width: 1180px; margin: clamp(3rem, 9vh, 6rem) auto 0; padding: 0 cl
   padding: clamp(2.2rem, 7vw, 4rem);
   text-align: center;
 }
+#agendar { scroll-margin-top: 4.5rem; }
 .cta h2 { max-width: 24ch; margin: .8rem auto 0; }
-.cta p { margin: 1rem auto 1.9rem; max-width: 48ch; }
+.cta p { margin: 1rem auto 1.9rem; max-width: 48ch; text-wrap: balance; }
+.calendly-inline-widget {
+  position: relative; width: 100%; height: 832px; overflow: hidden;
+  border-radius: var(--radius); scroll-margin-top: 5rem;
+}
+.calendly-inline-widget iframe { display: block; width: 100%; height: 100%; border: 0; }
+.cta .cal-alt { margin: 1rem auto 1.6rem; font-size: .84rem; color: var(--text-3); }
+/* en el celular el calendario usa todo el ancho de la pantalla */
+@media (max-width: 760px) {
+  .cta { padding: 2.2rem 0 1.8rem; margin-inline: calc(-1 * clamp(1.2rem, 4vw, 2.6rem)); border-inline: 0; border-radius: 0; }
+  .cta > :not(.calendly-inline-widget) { padding-inline: 1.2rem; }
+  .calendly-inline-widget { border-radius: 0; }
+}
+@media (min-width: 1200px) { .calendly-inline-widget { height: 880px; } }
 .cta-actions { display: flex; gap: .8rem; justify-content: center; flex-wrap: wrap; }
 .foot-meta { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: 2.4rem; font-size: .84rem; color: var(--text-3); }
 .foot-meta a { color: var(--text-3); }
@@ -384,13 +398,6 @@ html.js .reveal.in { opacity: 1; transform: none; }
 
 /* ================= PROYECTOS (antes /portfolio) ================= */
 /* ---------- filtros: chips que responden al pointer-down (§1, §10) ---------- */
-.price-band { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 1.5rem; }
-.price-band div {
-  flex: 1 1 200px; padding: .95rem 1.15rem; border-radius: 14px;
-  border: 1px solid var(--line); background: var(--surface);
-}
-.price-band span { display: block; font-size: .8rem; color: var(--text-3); letter-spacing: .01em; }
-.price-band b { display: block; margin-top: .2rem; font-size: 1.25rem; font-weight: 650; letter-spacing: -0.01em; color: var(--text); font-variant-numeric: tabular-nums; }
 .filters {
   position: sticky; top: 3.4rem; z-index: 30;
   display: flex; gap: .5rem; flex-wrap: wrap;
@@ -511,6 +518,8 @@ html.js .reveal.in { opacity: 1; transform: none; }
 .wa-float svg { width: 30px; height: 30px; fill: currentColor; }
 @media (hover: hover) { .wa-float:hover { transform: scale(1.07); text-decoration: none; } }
 .wa-float:active { transform: scale(.94); }
+/* sobre el calendario taparía los horarios, y ahí ya está el botón de WhatsApp */
+.wa-float.off { opacity: 0; visibility: hidden; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .wa-float, .wa-float:hover { transition: none; transform: none; } }
 .platform-icons { display: inline-flex; align-items: center; gap: .45rem; color: var(--text-2); }
 .platform-icons svg { width: 17px; height: 17px; fill: currentColor; }
@@ -624,7 +633,7 @@ dialog.lightbox.closing { animation: lb-out .3s var(--spring) forwards; }
     <a href="#proyectos">Proyectos</a>
     <a href="#clientes">Clientes</a>
     <a href="#proceso">Proceso</a>
-    <a class="nav-cta" href="https://wa.me/5491169370050" target="_blank" rel="noopener">Hablemos</a>
+    <a class="nav-cta" href="#agendar">Agendar llamada</a>
   </div>
 </nav>
 
@@ -640,7 +649,7 @@ dialog.lightbox.closing { animation: lb-out .3s var(--spring) forwards; }
   <h1 class="display">Construimos el software que maneja tu negocio.</h1>
   <p class="lede">Plataformas a medida, SaaS y apps móviles nativas — diseñadas, construidas, deployadas y <strong style="color:var(--text)">operadas</strong> de punta a punta. No entregamos mockups: entregamos sistemas funcionando en producción.</p>
   <div class="hero-actions">
-    <a class="btn primary" href="https://wa.me/5491169370050" target="_blank" rel="noopener">Contanos tu proyecto</a>
+    <a class="btn primary" href="#agendar">Agendá una llamada</a>
     <a class="btn ghost" href="#proyectos">Ver proyectos</a>
   </div>
   <div class="stats">
@@ -719,11 +728,6 @@ dialog.lightbox.closing { animation: lb-out .3s var(--spring) forwards; }
   <p class="eyebrow reveal">Proyectos</p>
   <h2 class="reveal">Algunos de nuestros proyectos.</h2>
   <p class="intro reveal">Más de 130 proyectos construidos. Acá una selección, todos en producción: tocá una tarjeta para ver las capturas en grande.</p>
-  <div class="price-band reveal" aria-label="Precios de referencia">
-    <div><span>Sitio web</span><b>desde USD 300</b></div>
-    <div><span>Sistema a medida</span><b>desde USD 15.000</b></div>
-    <div><span>App nativa iOS + Android</span><b>desde USD 28.000</b></div>
-  </div>
 </section>
 <div class="filters" role="group" aria-label="Filtrar proyectos">
   <button class="chip" aria-pressed="true" data-filter="all">Todos</button>
@@ -733,7 +737,7 @@ dialog.lightbox.closing { animation: lb-out .3s var(--spring) forwards; }
 
 <!-- ============================ CLIENTES ============================ -->
 <section class="section" id="para-clientes">
-  <div class="section-head reveal"><h2>Proyectos para clientes</h2><span class="count">17 entregas</span></div>
+  <div class="section-head reveal"><h2>Proyectos para clientes</h2><span class="count">16 entregas</span></div>
   <p class="intro reveal">Desde fintech regulada hasta ERPs operativos a medida: software llave en mano, entregado y corriendo en producción.</p>
 
   <div class="grid" id="grid-clientes">
@@ -912,20 +916,6 @@ dialog.lightbox.closing { animation: lb-out .3s var(--spring) forwards; }
         <p class="desc">Plataforma que monta un marketplace independiente por país — Honduras, Guatemala, México y más — cada uno con su subdominio, admins de tenant y proveedores propios, bajo un super admin global.</p>
         <ul class="stack"><li>.NET 8</li><li>React + TS</li><li>PostgreSQL</li></ul>
         <div class="card-foot"><a class="visit" href="https://drokex.com" target="_blank" rel="noopener">drokex.com</a></div>
-      </div>
-    </article>
-
-    <article class="card reveal" data-cat="client" data-slug="garage-pueyrredon" data-name="Garage Pueyrredón" data-url="https://garage-pueyrredon-um5du.ondigitalocean.app" data-urllabel="app en producción">
-      <button class="card-media" aria-label="Ver capturas de Garage Pueyrredón">
-        <span class="desktop-frame"><img src="images/portfolio/garage-pueyrredon-desktop.jpg" alt="Garage Pueyrredón en desktop" loading="lazy" decoding="async"></span>
-        <span class="phone-frame"><img src="images/portfolio/garage-pueyrredon-mobile.jpg" alt="Garage Pueyrredón en mobile" loading="lazy" decoding="async"></span>
-      </button>
-      <div class="card-body">
-        <h3><span class="title-mono" aria-hidden="true">GP</span>Garage Pueyrredón</h3>
-        <p class="tagline">La caja diaria de un garage, sin Excel.</p>
-        <p class="desc">Registro simple de movimientos — efectivo, transferencias y gastos — con saldo automático y totalizadores por caja, para el día a día de un estacionamiento.</p>
-        <ul class="stack"><li>.NET 8</li><li>React</li><li>PostgreSQL</li></ul>
-        <div class="card-foot"><a class="visit" href="https://garage-pueyrredon-um5du.ondigitalocean.app" target="_blank" rel="noopener">App en producción</a></div>
       </div>
     </article>
 
@@ -1161,13 +1151,6 @@ dialog.lightbox.closing { animation: lb-out .3s var(--spring) forwards; }
         <div><b>Natalia Rey</b><span>Casa Fiore</span></div>
       </div>
     </article>
-    <article class="t-card reveal">
-      <blockquote>Simple, como lo pedimos: la caja del garage cierra sola todos los días, con cada movimiento registrado. Cero Excel, cero dudas a fin de mes.</blockquote>
-      <div class="t-foot">
-        <img src="images/testimonials/juanmanuel.jpg" alt="" loading="lazy">
-        <div><b>Juan Manuel Corral</b><span>Garage Pueyrredón</span></div>
-      </div>
-    </article>
   </div>
 </section>
 
@@ -1199,12 +1182,15 @@ dialog.lightbox.closing { animation: lb-out .3s var(--spring) forwards; }
 
 <!-- ============ CTA ============ -->
 <footer id="contacto">
-  <div class="cta reveal">
+  <div class="cta reveal" id="agendar">
     <p class="eyebrow">¿Tenés un proyecto?</p>
     <h2>Contanos qué necesitás y te decimos cómo lo haríamos.</h2>
-    <p>Respuesta directa, sin formularios eternos. La primera charla es gratis y salís con una idea clara de alcance, plazo y precio.</p>
+    <p>Elegí el día y la hora que te queden cómodos. La primera charla es gratis.</p>
+    <!-- El alto lo ajusta el propio widget (data-resize); el script se carga al acercarse, ver "calendario" abajo -->
+    <div class="calendly-inline-widget" id="calendly" data-resize="true" data-url="https://calendly.com/efcloud/demo?hide_gdpr_banner=1"></div>
+    <p class="cal-alt">¿No ves el calendario? <a href="https://calendly.com/efcloud/demo" target="_blank" rel="noopener">Abrilo en Calendly</a></p>
     <div class="cta-actions">
-      <a class="btn primary" href="https://wa.me/5491169370050" target="_blank" rel="noopener">WhatsApp directo</a>
+      <a class="btn ghost" href="https://wa.me/5491169370050" target="_blank" rel="noopener">WhatsApp directo</a>
       <a class="btn ghost" href="mailto:letstalk@efcloud.tech">letstalk@efcloud.tech</a>
     </div>
   </div>
@@ -1252,6 +1238,28 @@ dialog.lightbox.closing { animation: lb-out .3s var(--spring) forwards; }
     }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
     document.querySelectorAll('.reveal').forEach(el => io.observe(el));
   }
+
+  /* calendario: el script de Calendly se pide recién al acercarse, o al tocar "Agendar" */
+  const cal = document.getElementById('calendly');
+  let calAsked = false;
+  const loadCal = () => {
+    if (calAsked) return;
+    calAsked = true;
+    const s = document.createElement('script');
+    s.src = 'https://assets.calendly.com/assets/external/widget.js';
+    s.async = true;
+    document.body.append(s);
+  };
+  new IntersectionObserver((es, o) => {
+    if (es.some(e => e.isIntersecting)) { loadCal(); o.disconnect(); }
+  }, { rootMargin: '1800px 0px' }).observe(cal);
+  document.querySelectorAll('a[href="#agendar"]').forEach(a => a.addEventListener('click', () => {
+    loadCal();
+    /* en el camino cargan imágenes que corren la página: al frenar se alinea de nuevo */
+    addEventListener('scrollend', () => document.getElementById('agendar').scrollIntoView(), { once: true });
+  }));
+  const wa = document.querySelector('.wa-float');
+  new IntersectionObserver(es => wa.classList.toggle('off', es[es.length - 1].isIntersecting), { rootMargin: '-25% 0px -15% 0px' }).observe(cal);
 
   /* filtros */
   const chips = document.querySelectorAll('.chip');

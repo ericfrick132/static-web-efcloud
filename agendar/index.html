@@ -23,7 +23,7 @@
 fbq('set','autoConfig',false,'1058853857247316');fbq('init','1058853857247316');fbq('track','PageView');
 </script>
 <style>
-/* Agenda de llamadas: el formulario precalifica (qué, etapa, presupuesto) y recién después muestra los
+/* Agenda de llamadas: el formulario pregunta qué quiere construir y en qué etapa está, y recién después muestra los
    horarios. Mismo estilo que las placas de EFCloud: azul noche con resplandor y cuadrícula, Inter y una
    parte del título en Instrument Serif itálica. El azul es el acento de la home. */
 :root {
@@ -81,7 +81,6 @@ h2:focus { outline: none; }
 .chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
 .chips.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .chip { position: relative; }
-.chip.full { grid-column: 1 / -1; }
 .chip input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
 .chip span { display: flex; align-items: center; justify-content: center; min-height: 52px; padding: .4rem .5rem; border: 1px solid var(--line-2); border-radius: 12px; background: var(--surface-2); font-size: .98rem; line-height: 1.2; text-align: center; }
 .chip input:checked + span, .day[aria-pressed=true], .time[aria-pressed=true] { background: rgba(91,157,255,.16); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
@@ -93,7 +92,6 @@ h2:focus { outline: none; }
 .btn:hover { text-decoration: none; opacity: .92; }
 .btn:active { transform: scale(.97); }
 .btn:disabled { opacity: .4; cursor: default; }
-.btn.line { margin-top: .6rem; background: transparent; color: var(--text); border: 1px solid rgba(255,255,255,.18); }
 .links { display: flex; flex-wrap: wrap; gap: .3rem 1.4rem; margin-top: 1rem; }
 .link { padding: .4rem 0; border: 0; background: none; color: var(--text-2); font-size: .95rem; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 .note { margin-top: .7rem; color: var(--text-2); text-wrap: pretty; }
@@ -175,16 +173,6 @@ footer a { color: var(--text-2); }
         </div>
         <p class="err" data-for="stage"></p>
       </fieldset>
-      <fieldset><legend>Presupuesto en dólares</legend>
-        <div class="chips">
-          <label class="chip"><input type="radio" name="budget" value="menos-5000"><span>Menos de 5.000</span></label>
-          <label class="chip"><input type="radio" name="budget" value="5000-15000"><span>5.000 a 15.000</span></label>
-          <label class="chip"><input type="radio" name="budget" value="15000-30000"><span>15.000 a 30.000</span></label>
-          <label class="chip"><input type="radio" name="budget" value="30000+"><span>Más de 30.000</span></label>
-          <label class="chip full"><input type="radio" name="budget" value="no-sabe"><span>Todavía no sé</span></label>
-        </div>
-        <p class="err" data-for="budget"></p>
-      </fieldset>
       <label class="field"><span>Nombre</span><input name="name" maxlength="80" autocomplete="name"></label>
       <p class="err" data-for="name"></p>
       <label class="field"><span>Mail</span><input name="email" type="email" inputmode="email" maxlength="120" autocomplete="email"></label>
@@ -195,16 +183,7 @@ footer a { color: var(--text-2); }
       <button class="btn" type="submit">Ver horarios disponibles</button>
     </form>
 
-    <!-- 2. Menos de USD 5.000: un sitio web sí, un sistema a medida no -->
-    <div class="pane" id="p-small" hidden>
-      <h2 tabindex="-1">Con ese presupuesto, lo que sí podemos hacer es tu sitio web.</h2>
-      <p class="note">Un sistema o una app a medida lleva más que eso. Si lo tuyo es una web, escribinos y la vemos.</p>
-      <a class="btn" id="wa" target="_blank" rel="noopener">Quiero mi sitio web</a>
-      <button class="btn line" type="button" id="small-go">Es un sistema, quiero la llamada</button>
-      <div class="links"><button class="link" type="button" data-back>Volver al formulario</button></div>
-    </div>
-
-    <!-- 3. Horarios -->
+    <!-- 2. Horarios -->
     <div class="pane" id="p-slots" hidden>
       <h2 tabindex="-1">Elegí día y hora.</h2>
       <p class="note" id="slots-note">Hora de Argentina.</p>
@@ -218,7 +197,7 @@ footer a { color: var(--text-2); }
       </div>
     </div>
 
-    <!-- 4. Listo -->
+    <!-- 3. Listo -->
     <div class="pane" id="p-done" hidden>
       <h2 tabindex="-1" id="done-title"></h2>
       <p class="note" id="done-text"></p>
@@ -265,17 +244,16 @@ footer a { color: var(--text-2); }
   }
   var from = attribution();
 
-  // Meta aprende de estos avisos. Lead sale solo con presupuesto de proyecto (USD 5.000 o más, o "no sé"): al que
-  // busca una web chica lo mandamos a WhatsApp y cuenta aparte, como Contact. Sin nombre, mail ni teléfono.
+  // Meta aprende de estos avisos: Lead al completar el formulario y Schedule al reservar. Sin nombre, mail ni teléfono.
   var sent = {};
   function track(name) {
     if (sent[name]) return;
     sent[name] = 1;
-    try { fbq('track', name, data ? { content_category: data.stage, content_name: data.budget } : {}); } catch (e) {}
+    try { fbq('track', name, data ? { content_category: data.stage } : {}); } catch (e) {}
   }
 
   function show(id) {
-    ['p-form', 'p-small', 'p-slots', 'p-done'].forEach(function (p) { $(p).hidden = p !== id; });
+    ['p-form', 'p-slots', 'p-done'].forEach(function (p) { $(p).hidden = p !== id; });
     var h = $(id).querySelector('h2');
     if (h) h.focus({ preventScroll: true });
     var top = $('card').getBoundingClientRect().top;
@@ -288,7 +266,6 @@ footer a { color: var(--text-2); }
     var errs = {
       build: val('build').length < 8 ? 'Contanos un poco más, con una frase alcanza.' : '',
       stage: val('stage') ? '' : 'Elegí una opción.',
-      budget: val('budget') ? '' : 'Elegí una opción. Si no sabés, marcá "Todavía no sé".',
       name: val('name').length < 2 ? 'Decinos tu nombre.' : '',
       email: EMAIL.test(val('email')) ? '' : 'Revisá tu mail: ahí te llega el link de la llamada.',
       phone: val('phone').replace(/\D/g, '').length < 8 ? 'Revisá el número, con código de área.' : ''
@@ -318,17 +295,10 @@ footer a { color: var(--text-2); }
     e.preventDefault();
     if (!check()) return;
     data = { name: val('name'), email: val('email'), phone: val('phone'), business: val('business') || undefined, website: val('website') || undefined,
-      build: val('build'), stage: val('stage'), budget: val('budget') };
-    if (data.budget === 'menos-5000') {
-      $('wa').href = 'https://wa.me/5491169370050?text=' + encodeURIComponent('Hola Eric! Soy ' + data.name + '. Quiero un sitio web: ' + data.build);
-      show('p-small');
-      return;
-    }
+      build: val('build'), stage: val('stage') };
     track('Lead');
     openSlots();
   });
-  $('wa').addEventListener('click', function () { track('Contact'); });
-  $('small-go').addEventListener('click', openSlots);
   document.querySelectorAll('[data-back]').forEach(function (b) { b.addEventListener('click', function () { show('p-form'); }); });
 
   function setDays(days) {
@@ -384,7 +354,7 @@ footer a { color: var(--text-2); }
     if (!slot) return;
     var btn = this; btn.disabled = true; btn.textContent = 'Agendando…'; $('slots-err').textContent = '';
     post('demo-booking', { productKey: 'efcloud', name: data.name, phone: data.phone, email: data.email, business: data.business,
-      answers: { build: data.build, stage: data.stage, budget: data.budget }, slot: slot, page: location.pathname, attribution: from, website: data.website })
+      answers: { build: data.build, stage: data.stage }, slot: slot, page: location.pathname, attribution: from, website: data.website })
       .then(function (r) {
         btn.textContent = 'Agendar la llamada'; btn.disabled = false;
         if (r.ok) {
@@ -405,7 +375,7 @@ footer a { color: var(--text-2); }
     $('slots-err').textContent = '';
     if (auto) $('slots-note').textContent = 'No quedan horarios esta semana. Guardando tu pedido…';
     post('landing-leads', { productKey: 'efcloud', name: data.name, phone: data.phone, email: data.email, business: data.business,
-      size: STAGE[data.stage], plan: 'USD ' + data.budget, message: data.build, page: location.pathname + '#sin-horario', attribution: from, website: data.website })
+      size: STAGE[data.stage], message: data.build, page: location.pathname + '#sin-horario', attribution: from, website: data.website })
       .then(function (r) {
         if (r.ok) done('Listo, ' + data.name.split(' ')[0] + '.', 'Te escribe Eric por WhatsApp o por mail para coordinar un horario.');
         else fail(r);

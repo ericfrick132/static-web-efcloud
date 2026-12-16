@@ -360,19 +360,9 @@ footer { max-width: 1180px; margin: clamp(3rem, 9vh, 6rem) auto 0; padding: 0 cl
 #agendar { scroll-margin-top: 4.5rem; }
 .cta h2 { max-width: 24ch; margin: .8rem auto 0; }
 .cta p { margin: 1rem auto 1.9rem; max-width: 48ch; text-wrap: balance; }
-.calendly-inline-widget {
-  position: relative; width: 100%; height: 832px; overflow: hidden;
-  border-radius: var(--radius); scroll-margin-top: 5rem;
-}
-.calendly-inline-widget iframe { display: block; width: 100%; height: 100%; border: 0; }
-.cta .cal-alt { margin: 1rem auto 1.6rem; font-size: .84rem; color: var(--text-3); }
-/* en el celular el calendario usa todo el ancho de la pantalla */
 @media (max-width: 760px) {
-  .cta { padding: 2.2rem 0 1.8rem; margin-inline: calc(-1 * clamp(1.2rem, 4vw, 2.6rem)); border-inline: 0; border-radius: 0; }
-  .cta > :not(.calendly-inline-widget) { padding-inline: 1.2rem; }
-  .calendly-inline-widget { border-radius: 0; }
+  .cta { padding: 2.2rem 1.2rem 1.8rem; margin-inline: calc(-1 * clamp(1.2rem, 4vw, 2.6rem)); border-inline: 0; border-radius: 0; }
 }
-@media (min-width: 1200px) { .calendly-inline-widget { height: 880px; } }
 .cta-actions { display: flex; gap: .8rem; justify-content: center; flex-wrap: wrap; }
 .foot-meta { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: 2.4rem; font-size: .84rem; color: var(--text-3); }
 .foot-meta a { color: var(--text-3); }
@@ -633,7 +623,7 @@ dialog.lightbox.closing { animation: lb-out .3s var(--spring) forwards; }
     <a href="#proyectos">Proyectos</a>
     <a href="#clientes">Clientes</a>
     <a href="#proceso">Proceso</a>
-    <a class="nav-cta" href="#agendar">Agendar llamada</a>
+    <a class="nav-cta" href="/agendar/">Agendar llamada</a>
   </div>
 </nav>
 
@@ -649,7 +639,7 @@ dialog.lightbox.closing { animation: lb-out .3s var(--spring) forwards; }
   <h1 class="display">Construimos el software que maneja tu negocio.</h1>
   <p class="lede">Plataformas a medida, SaaS y apps móviles nativas — diseñadas, construidas, deployadas y <strong style="color:var(--text)">operadas</strong> de punta a punta.</p>
   <div class="hero-actions">
-    <a class="btn primary" href="#agendar">Agendá tu llamada sin costo</a>
+    <a class="btn primary" href="/agendar/">Agendá tu llamada sin costo</a>
     <a class="btn ghost" href="#proyectos">Ver proyectos</a>
   </div>
   <div class="stats">
@@ -1170,10 +1160,8 @@ dialog.lightbox.closing { animation: lb-out .3s var(--spring) forwards; }
     <p class="eyebrow">¿Tenés un proyecto?</p>
     <h2>Contanos qué necesitás y te decimos cómo lo haríamos.</h2>
     <p>Totalmente gratis. Agendá tu llamada sin costo.</p>
-    <!-- El alto lo ajusta el propio widget (data-resize); el script se carga al acercarse, ver "calendario" abajo -->
-    <div class="calendly-inline-widget" id="calendly" data-resize="true" data-url="https://calendly.com/efcloud/demo?hide_gdpr_banner=1"></div>
-    <p class="cal-alt">¿No ves el calendario? <a href="https://calendly.com/efcloud/demo" target="_blank" rel="noopener">Abrilo en Calendly</a></p>
     <div class="cta-actions">
+      <a class="btn primary" href="/agendar/">Agendá tu llamada sin costo</a>
       <a class="btn ghost" href="https://wa.me/5491169370050" target="_blank" rel="noopener">WhatsApp directo</a>
       <a class="btn ghost" href="mailto:letstalk@efcloud.tech">letstalk@efcloud.tech</a>
     </div>
@@ -1223,27 +1211,8 @@ dialog.lightbox.closing { animation: lb-out .3s var(--spring) forwards; }
     document.querySelectorAll('.reveal').forEach(el => io.observe(el));
   }
 
-  /* calendario: el script de Calendly se pide recién al acercarse, o al tocar "Agendar" */
-  const cal = document.getElementById('calendly');
-  let calAsked = false;
-  const loadCal = () => {
-    if (calAsked) return;
-    calAsked = true;
-    const s = document.createElement('script');
-    s.src = 'https://assets.calendly.com/assets/external/widget.js';
-    s.async = true;
-    document.body.append(s);
-  };
-  new IntersectionObserver((es, o) => {
-    if (es.some(e => e.isIntersecting)) { loadCal(); o.disconnect(); }
-  }, { rootMargin: '1800px 0px' }).observe(cal);
-  document.querySelectorAll('a[href="#agendar"]').forEach(a => a.addEventListener('click', () => {
-    loadCal();
-    /* en el camino cargan imágenes que corren la página: al frenar se alinea de nuevo */
-    addEventListener('scrollend', () => document.getElementById('agendar').scrollIntoView(), { once: true });
-  }));
   const wa = document.querySelector('.wa-float');
-  new IntersectionObserver(es => wa.classList.toggle('off', es[es.length - 1].isIntersecting), { rootMargin: '-25% 0px -15% 0px' }).observe(cal);
+  new IntersectionObserver(es => wa.classList.toggle('off', es[es.length - 1].isIntersecting), { rootMargin: '-25% 0px -15% 0px' }).observe(document.getElementById('agendar'));
 
   /* filtros */
   const chips = document.querySelectorAll('.chip');

@@ -107,7 +107,8 @@ h2:focus { outline: none; }
 .work h2 em { font: italic 400 1.1em/1 var(--serif); letter-spacing: -0.02em; color: #7db0ff; }
 .cases { display: grid; gap: 1.1rem; margin-top: 1.6rem; }
 .case { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
-.case img { width: 100%; height: auto; }
+.case img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
+.case img.logo { object-fit: contain; padding: 15% 22%; background: #f4f4f6; }
 .case div { padding: 1.1rem 1.2rem 1.3rem; }
 .case h3 { font-size: 1.12rem; font-weight: 650; letter-spacing: -0.01em; }
 .case p { margin-top: .3rem; color: var(--text-2); font-size: .95rem; text-wrap: pretty; }
@@ -224,6 +225,9 @@ footer a { color: var(--text-2); }
 <section class="work" aria-labelledby="work-title">
     <h2 id="work-title">Sistemas que hicimos y hoy <em>están funcionando.</em></h2>
     <div class="cases">
+      <article class="case"><img src="/images/portfolio/sevel-showroom-desktop.jpg" width="1440" height="900" loading="lazy" alt="Tótem de Grupo Sevel con un Fiat Mobi en 3D"><div><h3>Grupo Sevel</h3><p>Tótems táctiles en los showrooms: cada auto en 3D, con versiones y precio, y el interesado queda cargado en el CRM.</p></div></article>
+      <article class="case"><img class="logo" src="/images/images/clientes/titleist.svg" width="1440" height="900" loading="lazy" alt="Titleist"><div><h3>Titleist Performance Institute</h3><p>Desarrollo sobre la plataforma que convierte la evaluación del golfista en un programa de ejercicios. Estados Unidos.</p></div></article>
+      <article class="case"><img src="/images/portfolio/katoen-natie.jpg" width="960" height="624" loading="lazy" alt="Depósito de Katoen Natie en el puerto de Amberes"><div><h3>Katoen Natie</h3><p>La aplicación que gestiona la terminal de trenes de un gigante de la logística: migración a Azure y funciones nuevas. Bélgica.</p></div></article>
       <article class="case"><img src="/images/portfolio/natural-nutrition-desktop.jpg" width="1440" height="900" loading="lazy" alt="Sistema de Natural Nutrition"><div><h3>Natural Nutrition</h3><p>Producción, stock y ventas de una marca de suplementos, sincronizados con Mercado Libre y su tienda.</p></div></article>
       <article class="case"><img src="/images/portfolio/asener-desktop.jpg" width="1440" height="900" loading="lazy" alt="Sistema de planta de Asener"><div><h3>Asener</h3><p>La planta de una fábrica de inyección plástica: turnos, máquinas, materia prima y trazabilidad por lote.</p></div></article>
       <article class="case"><img src="/images/portfolio/gymhero-panel.webp" width="1440" height="900" loading="lazy" alt="Panel de GymHero"><div><h3>GymHero</h3><p>Nuestro sistema para gimnasios: cuotas, accesos y rutinas, con app para iPhone y Android.</p></div></article>

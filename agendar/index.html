@@ -11,20 +11,24 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.efcloud.tech/agendar/">
 <meta property="og:image" content="https://www.efcloud.tech/images/og-efcloud.jpg">
-<meta name="theme-color" content="#0a0a0c">
+<meta name="theme-color" content="#080e1b">
 <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon.ico">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Instrument+Serif:ital@1&display=swap">
 <style>
 /* Agenda de llamadas: el formulario precalifica (qué, etapa, presupuesto) y recién después muestra los
-   horarios. Mismos colores, tipografía, barra y fondo que la home (/index.html). */
+   horarios. Mismo estilo que las placas de EFCloud: azul noche con resplandor y cuadrícula, Inter y una
+   parte del título en Instrument Serif itálica. El azul es el acento de la home. */
 :root {
-  --bg: #0a0a0c; --surface: #141417; --surface-2: #1c1c21; --line: rgba(255,255,255,.08); --line-2: rgba(255,255,255,.16);
-  --text: #f5f5f7; --text-2: rgba(235,235,245,.62); --text-3: rgba(235,235,245,.5);
-  --accent: #5b9dff; --error: #ff8f85; --radius: 18px; --spring: cubic-bezier(.32,.72,.28,1);
+  --bg: #080e1b; --surface: #0f1728; --surface-2: #162036; --line: rgba(255,255,255,.08); --line-2: rgba(160,190,255,.2);
+  --text: #f5f5f7; --text-2: rgba(226,234,255,.68); --text-3: rgba(226,234,255,.56);
+  --accent: #5b9dff; --serif: "Instrument Serif", Georgia, serif; --error: #ff8f85; --radius: 18px; --spring: cubic-bezier(.32,.72,.28,1);
 }
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
-body { background: var(--bg); color: var(--text); font: 100%/1.55 -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, sans-serif; text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
+body { background: var(--bg); color: var(--text); font: 100%/1.55 Inter, -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, sans-serif; text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
 img { max-width: 100%; display: block; }
 a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; text-underline-offset: 3px; }
@@ -33,17 +37,19 @@ button, input { font: inherit; color: inherit; }
 ::selection { background: rgba(91,157,255,.32); }
 
 .top { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; padding: .9rem clamp(1.2rem, 4vw, 2.6rem); }
-.brand { font-weight: 700; letter-spacing: -0.01em; color: var(--text); font-size: 1.05rem; }
+.brand { font-weight: 700; letter-spacing: -0.045em; color: var(--text); font-size: 1.3rem; }
 .brand:hover { text-decoration: none; }
 .top .alt { color: var(--text-2); font-size: .92rem; }
 
 .hero-wrap { position: relative; isolation: isolate; }
-.hero-bg { position: absolute; inset: 0 0 auto; height: 760px; max-height: 100%; z-index: -1; background: linear-gradient(0deg, var(--bg) 4%, rgba(10,10,12,.74) 60%, rgba(10,10,12,.82) 100%), url(/videos/hero-ba-obelisco-poster.jpg) center / cover no-repeat; }
+.hero-bg { position: absolute; inset: 0 0 auto; height: 900px; max-height: 100%; z-index: -1; background: radial-gradient(640px 420px at 88% 4%, rgba(64,112,210,.46), transparent 72%); }
+.hero-bg::before { content: ""; position: absolute; inset: 0; background-image: linear-gradient(rgba(160,190,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(160,190,255,.05) 1px, transparent 1px); background-size: 56px 56px; -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent); }
 .main { max-width: 1180px; margin: 0 auto; display: grid; gap: 2.2rem; padding: clamp(2rem, 6vh, 4.5rem) clamp(1.2rem, 4vw, 2.6rem) clamp(3rem, 8vh, 5.5rem); }
-.eyebrow { font-size: .8rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); }
-h1 { margin-top: .8rem; font-size: clamp(2.3rem, 9vw, 3.9rem); line-height: 1.04; letter-spacing: -0.024em; font-weight: 700; text-wrap: balance; }
+.eyebrow { font-size: .85rem; font-weight: 600; letter-spacing: .13em; text-transform: uppercase; color: var(--accent); }
+h1 { margin-top: .8rem; font-size: clamp(2.3rem, 9vw, 3.9rem); line-height: 1.02; letter-spacing: -0.05em; font-weight: 700; text-wrap: balance; }
+h1 em { font: italic 400 1.1em/1 var(--serif); letter-spacing: -0.02em; color: #7db0ff; }
 .who { display: flex; align-items: center; gap: 1rem; margin-top: 1.6rem; padding: .85rem 1.1rem .85rem .85rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); }
-.who img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; flex: none; }
+.who img { width: 76px; height: 76px; border-radius: 50%; object-fit: cover; flex: none; }
 .who b { display: block; font-weight: 650; font-size: 1.08rem; letter-spacing: -0.01em; }
 .who span { color: var(--text-2); font-size: .95rem; }
 .gets { list-style: none; margin-top: 1.5rem; display: grid; gap: .85rem; }
@@ -78,7 +84,7 @@ h2:focus { outline: none; }
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .err { margin-top: .5rem; color: var(--error); font-size: .95rem; }
 .err:empty { margin-top: 0; }
-.btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 56px; margin-top: 1.5rem; padding: .85rem 1.6rem; border: 0; border-radius: 999px; background: var(--text); color: #0a0a0c; font-size: 1.05rem; font-weight: 600; cursor: pointer; touch-action: manipulation; transition: transform .12s ease-out, opacity .25s ease; }
+.btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 56px; margin-top: 1.5rem; padding: .85rem 1.6rem; border: 0; border-radius: 999px; background: var(--text); color: #080e1b; font-size: 1.05rem; font-weight: 600; cursor: pointer; touch-action: manipulation; transition: transform .12s ease-out, opacity .25s ease; }
 .btn:hover { text-decoration: none; opacity: .92; }
 .btn:active { transform: scale(.97); }
 .btn:disabled { opacity: .4; cursor: default; }
@@ -97,7 +103,8 @@ h2:focus { outline: none; }
 @media (hover: hover) { .time:hover, .day:hover, .chip:hover span { border-color: rgba(255,255,255,.34); } }
 
 .work { max-width: 1180px; margin: 0 auto; padding: 0 clamp(1.2rem, 4vw, 2.6rem) clamp(3rem, 8vh, 5rem); }
-.work h2 { font-size: clamp(1.6rem, 3.4vw, 2.3rem); }
+.work h2 { font-size: clamp(1.7rem, 3.4vw, 2.4rem); letter-spacing: -0.04em; }
+.work h2 em { font: italic 400 1.1em/1 var(--serif); letter-spacing: -0.02em; color: #7db0ff; }
 .cases { display: grid; gap: 1.1rem; margin-top: 1.6rem; }
 .case { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
 .case img { width: 100%; height: auto; }
@@ -129,9 +136,9 @@ footer a { color: var(--text-2); }
 <main class="main">
   <section>
     <p class="eyebrow">Agendá una llamada</p>
-    <h1>Tu proyecto, con alcance y precio por escrito.</h1>
+    <h1>Tu proyecto, con alcance y precio <em>por escrito.</em></h1>
     <div class="who">
-      <img src="/images/eric-llamada.jpg" width="136" height="136" alt="">
+      <img src="/images/eric-llamada.jpg" width="176" height="176" alt="Eric Frick">
       <div><b>Una llamada con Eric Frick</b><span>Sin costo · 30 minutos por Google Meet</span></div>
     </div>
     <ul class="gets">
@@ -215,7 +222,7 @@ footer a { color: var(--text-2); }
 </div>
 
 <section class="work" aria-labelledby="work-title">
-    <h2 id="work-title">Sistemas que hicimos y hoy están funcionando.</h2>
+    <h2 id="work-title">Sistemas que hicimos y hoy <em>están funcionando.</em></h2>
     <div class="cases">
       <article class="case"><img src="/images/portfolio/natural-nutrition-desktop.jpg" width="1440" height="900" loading="lazy" alt="Sistema de Natural Nutrition"><div><h3>Natural Nutrition</h3><p>Producción, stock y ventas de una marca de suplementos, sincronizados con Mercado Libre y su tienda.</p></div></article>
       <article class="case"><img src="/images/portfolio/asener-desktop.jpg" width="1440" height="900" loading="lazy" alt="Sistema de planta de Asener"><div><h3>Asener</h3><p>La planta de una fábrica de inyección plástica: turnos, máquinas, materia prima y trazabilidad por lote.</p></div></article>
@@ -223,7 +230,7 @@ footer a { color: var(--text-2); }
     </div>
 </section>
 
-<footer><span>EFCloud · Buenos Aires</span><a href="/privacy">Privacidad</a></footer>
+<footer><span>Buenos Aires → LATAM</span><a href="/privacy">Privacidad</a></footer>
 
 <script>
 (function () {

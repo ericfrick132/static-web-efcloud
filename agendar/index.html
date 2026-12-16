@@ -44,7 +44,13 @@ button, input { font: inherit; color: inherit; }
 .top { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; padding: .9rem clamp(1.2rem, 4vw, 2.6rem); }
 .brand { font-weight: 700; letter-spacing: -0.045em; color: var(--text); font-size: 1.3rem; }
 .brand:hover { text-decoration: none; }
-.top .alt { color: var(--text-2); font-size: .92rem; }
+.brand, .eyebrow { display: flex; align-items: center; gap: .55rem; }
+.brand::before, .eyebrow::before { content: ""; width: 4px; height: 1.15em; border-radius: 2px; background: var(--accent); }
+.country { display: flex; padding: 4px; border-radius: 99px; background: var(--surface); border: 1px solid var(--line); }
+.country button { min-width: 44px; min-height: 36px; border: 0; border-radius: 99px; background: none; color: var(--text-2); font-family: inherit; font-size: .86rem; font-weight: 600; letter-spacing: .03em; cursor: pointer; transition: background .15s ease-out, color .15s ease-out; }
+.country button[aria-pressed="true"] { background: #fff; color: #0a1121; }
+.country button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mail { margin-top: 1.5rem; color: var(--text-2); font-size: .98rem; } .mail a { color: var(--text); text-decoration: underline; text-underline-offset: .25em; }
 
 .hero-wrap { position: relative; isolation: isolate; }
 .hero-bg { position: absolute; inset: 0 0 auto; height: 900px; max-height: 100%; z-index: -1; background: radial-gradient(640px 420px at 88% 4%, rgba(64,112,210,.46), transparent 72%); }
@@ -134,7 +140,12 @@ footer a { color: var(--text-2); }
 <div class="hero-bg" aria-hidden="true"></div>
 <header class="top">
   <a class="brand" href="/">EFCloud</a>
-  <a class="alt" href="mailto:letstalk@efcloud.tech?subject=Mi%20proyecto">Prefiero escribir un mail</a>
+  <div class="country" id="country" role="group" aria-label="Tu país">
+    <button type="button" data-c="AR" aria-label="Argentina" aria-pressed="true">AR</button>
+    <button type="button" data-c="US" aria-label="Estados Unidos" aria-pressed="false">US</button>
+    <button type="button" data-c="CL" aria-label="Chile" aria-pressed="false">CL</button>
+    <button type="button" data-c="UY" aria-label="Uruguay" aria-pressed="false">UY</button>
+  </div>
 </header>
 
 <main class="main">
@@ -150,6 +161,7 @@ footer a { color: var(--text-2); }
       <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Si no somos el equipo indicado, te lo decimos en la llamada.</li>
       <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Después te mandamos el alcance y el precio por escrito.</li>
     </ul>
+    <p class="mail">¿Preferís mail? <a href="mailto:letstalk@efcloud.tech?subject=Mi%20proyecto">letstalk@efcloud.tech</a></p>
     <div class="stats">
       <div class="stat"><b>130+</b><span>proyectos construidos</span></div>
       <div class="stat"><b>16</b><span>en producción hoy</span></div>
@@ -284,6 +296,31 @@ footer a { color: var(--text-2); }
     if (p) p.textContent = '';
   });
 
+  // País: cambia la hora de los turnos y el código del WhatsApp. Arranca en el de la zona horaria del navegador.
+  var TZ = ''; try { TZ = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+  var inUS = /^America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Detroit|Boise|Anchorage|Indiana\/|Kentucky\/)|^Pacific\/Honolulu$/.test(TZ);
+  var COUNTRIES = {
+    AR: { tz: 'America/Argentina/Buenos_Aires', hour: 'hora de Argentina', sample: '11 2345 6789' },
+    US: { tz: inUS ? TZ : 'America/New_York', hour: inUS ? 'tu hora local' : 'hora de Nueva York', code: '1', digits: 10, sample: '305 555 0123' },
+    CL: { tz: 'America/Santiago', hour: 'hora de Chile', code: '56', digits: 9, sample: '9 1234 5678' },
+    UY: { tz: 'America/Montevideo', hour: 'hora de Uruguay', code: '598', digits: 8, sample: '99 123 456' }
+  };
+  var country = 'AR';
+  function setCountry(c) {
+    country = c;
+    document.querySelectorAll('#country button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.c === c); });
+    form.elements.phone.placeholder = (COUNTRIES[c].code ? '+' + COUNTRIES[c].code + ' ' : '') + COUNTRIES[c].sample;
+    if (agenda && agenda.length && !$('p-slots').hidden) draw();
+  }
+  $('country').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) setCountry(b.dataset.c); });
+  setCountry(inUS ? 'US' : /Santiago|Punta_Arenas/.test(TZ) ? 'CL' : /Montevideo/.test(TZ) ? 'UY' : 'AR');
+  function local(iso, opts) { opts.timeZone = COUNTRIES[country].tz; opts.hourCycle = 'h23'; return new Intl.DateTimeFormat('es-AR', opts).format(new Date(iso)); }
+  function phone() {
+    var raw = val('phone'), k = COUNTRIES[country], d = raw.replace(/\D/g, '').replace(/^0+/, '');
+    if (!k.code || raw[0] === '+') return raw;
+    return '+' + (d.indexOf(k.code) === 0 && d.length > k.digits ? d : k.code + d);
+  }
+
   // La agenda se pide apenas empieza a completar, para que al llegar ya esté.
   function load() {
     loading = loading || fetch(API + 'demo-booking/slots?productKey=efcloud').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
@@ -294,7 +331,7 @@ footer a { color: var(--text-2); }
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     if (!check()) return;
-    data = { name: val('name'), email: val('email'), phone: val('phone'), business: val('business') || undefined, website: val('website') || undefined,
+    data = { name: val('name'), email: val('email'), phone: phone(), business: val('business') || undefined, website: val('website') || undefined,
       build: val('build'), stage: val('stage') };
     track('Lead');
     openSlots();
@@ -318,7 +355,7 @@ footer a { color: var(--text-2); }
     });
   }
   function draw() {
-    $('slots-note').textContent = 'Hora de Argentina.';
+    $('slots-note').textContent = cap(COUNTRIES[country].hour) + '.';
     var days = $('days'), times = $('times');
     days.textContent = ''; times.textContent = '';
     agenda.forEach(function (d, i) {
@@ -332,7 +369,7 @@ footer a { color: var(--text-2); }
     });
     agenda[dayIx].slots.forEach(function (s) {
       var b = document.createElement('button');
-      b.type = 'button'; b.className = 'time'; b.textContent = s.time; b.setAttribute('aria-pressed', slot === s.start);
+      b.type = 'button'; b.className = 'time'; b.textContent = country === 'AR' ? s.time : local(s.start, { hour: '2-digit', minute: '2-digit' }); b.setAttribute('aria-pressed', slot === s.start);
       b.onclick = function () { slot = s.start; draw(); };
       times.append(b);
     });
@@ -360,7 +397,7 @@ footer a { color: var(--text-2); }
         if (r.ok) {
           track('Schedule');
           if (r.j.already) done('Ya tenés una llamada agendada.', 'El link está en la invitación que te llegó al mail.');
-          else done('Listo' + (r.j.when ? '. La llamada es ' + r.j.when + '.' : '.'), 'Te llega la invitación al mail con el link de Google Meet.');
+          else done('Listo' + (r.j.when ? '. La llamada es ' + (country === 'AR' ? r.j.when : 'el ' + local(slot, { weekday: 'long', day: 'numeric' }).replace(',', '') + ' a las ' + local(slot, { hour: '2-digit', minute: '2-digit' }) + ', ' + COUNTRIES[country].hour) + '.' : '.'), 'Te llega la invitación al mail con el link de Google Meet.');
           return;
         }
         if (r.j.agendaOff) { request(true); return; }

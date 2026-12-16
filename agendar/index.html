@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Agendá una llamada por tu proyecto | EFCloud</title>
+<meta name="description" content="Contanos qué querés construir y elegí un horario. 30 minutos por Google Meet y después te mandamos el alcance y el precio por escrito.">
+<link rel="canonical" href="https://www.efcloud.tech/agendar/">
+<meta property="og:title" content="Agendá una llamada por tu proyecto | EFCloud">
+<meta property="og:description" content="Sistemas y apps a medida. 30 minutos por Google Meet y después te mandamos el alcance y el precio por escrito.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.efcloud.tech/agendar/">
+<meta property="og:image" content="https://www.efcloud.tech/images/og-efcloud.jpg">
+<meta name="theme-color" content="#0a0a0c">
+<link rel="icon" type="image/png" sizes="32x32" href="/images/favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<style>
+/* Agenda de llamadas: el formulario precalifica (qué, etapa, presupuesto) y recién después muestra los
+   horarios. Mismos colores, tipografía, barra y fondo que la home (/index.html). */
+:root {
+  --bg: #0a0a0c; --surface: #141417; --surface-2: #1c1c21; --line: rgba(255,255,255,.08); --line-2: rgba(255,255,255,.16);
+  --text: #f5f5f7; --text-2: rgba(235,235,245,.62); --text-3: rgba(235,235,245,.5);
+  --accent: #5b9dff; --error: #ff8f85; --radius: 18px; --spring: cubic-bezier(.32,.72,.28,1);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { background: var(--bg); color: var(--text); font: 100%/1.55 -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, sans-serif; text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
+img { max-width: 100%; display: block; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 3px; }
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+::selection { background: rgba(91,157,255,.32); }
+
+.top { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; padding: .9rem clamp(1.2rem, 4vw, 2.6rem); }
+.brand { font-weight: 700; letter-spacing: -0.01em; color: var(--text); font-size: 1.05rem; }
+.brand:hover { text-decoration: none; }
+.top .alt { color: var(--text-2); font-size: .92rem; }
+
+.hero-wrap { position: relative; isolation: isolate; }
+.hero-bg { position: absolute; inset: 0 0 auto; height: 760px; max-height: 100%; z-index: -1; background: linear-gradient(0deg, var(--bg) 4%, rgba(10,10,12,.74) 60%, rgba(10,10,12,.82) 100%), url(/videos/hero-ba-obelisco-poster.jpg) center / cover no-repeat; }
+.main { max-width: 1180px; margin: 0 auto; display: grid; gap: 2.2rem; padding: clamp(2rem, 6vh, 4.5rem) clamp(1.2rem, 4vw, 2.6rem) clamp(3rem, 8vh, 5.5rem); }
+.eyebrow { font-size: .8rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); }
+h1 { margin-top: .8rem; font-size: clamp(2.3rem, 9vw, 3.9rem); line-height: 1.04; letter-spacing: -0.024em; font-weight: 700; text-wrap: balance; }
+.who { display: flex; align-items: center; gap: 1rem; margin-top: 1.6rem; padding: .85rem 1.1rem .85rem .85rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); }
+.who img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; flex: none; }
+.who b { display: block; font-weight: 650; font-size: 1.08rem; letter-spacing: -0.01em; }
+.who span { color: var(--text-2); font-size: .95rem; }
+.gets { list-style: none; margin-top: 1.5rem; display: grid; gap: .85rem; }
+.gets li { position: relative; padding-left: 2rem; text-wrap: pretty; }
+.gets svg { position: absolute; left: 0; top: .18rem; color: var(--accent); }
+.stats { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 1rem; margin-top: 1.8rem; }
+.stat b { display: block; font-size: 1.45rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+.stat span { display: block; margin-top: .2rem; max-width: 14ch; font-size: .85rem; line-height: 1.3; color: var(--text-3); }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: calc(var(--radius) + 6px); padding: 1.5rem 1.25rem; align-self: start; min-width: 0; }
+.pane { animation: in 220ms var(--spring); }
+@keyframes in { from { opacity: 0; transform: translateY(6px); } }
+.pane[hidden] { display: none; }
+h2 { font-size: 1.45rem; line-height: 1.18; letter-spacing: -0.017em; font-weight: 700; text-wrap: balance; }
+h2:focus { outline: none; }
+.field, fieldset { display: block; border: 0; min-width: 0; }
+.field + .field, .field + fieldset, .err + .field, .err + fieldset, fieldset + fieldset, fieldset + .field { margin-top: 1.25rem; }
+.field > span, legend { display: block; margin-bottom: .5rem; font-weight: 600; font-size: 1rem; }
+.field i { font-style: normal; font-weight: 400; color: var(--text-3); }
+.field input { width: 100%; height: 54px; padding: 0 1rem; border: 1px solid var(--line-2); border-radius: 12px; background: var(--surface-2); font-size: 1.05rem; }
+.field input::placeholder { color: rgba(235,235,245,.42); }
+.field input:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent; }
+.field input:-webkit-autofill { -webkit-text-fill-color: var(--text); box-shadow: 0 0 0 60px var(--surface-2) inset; caret-color: var(--text); }
+.chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+.chips.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.chip { position: relative; }
+.chip.full { grid-column: 1 / -1; }
+.chip input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+.chip span { display: flex; align-items: center; justify-content: center; min-height: 52px; padding: .4rem .5rem; border: 1px solid var(--line-2); border-radius: 12px; background: var(--surface-2); font-size: .98rem; line-height: 1.2; text-align: center; }
+.chip input:checked + span, .day[aria-pressed=true], .time[aria-pressed=true] { background: rgba(91,157,255,.16); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.chip input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.err { margin-top: .5rem; color: var(--error); font-size: .95rem; }
+.err:empty { margin-top: 0; }
+.btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 56px; margin-top: 1.5rem; padding: .85rem 1.6rem; border: 0; border-radius: 999px; background: var(--text); color: #0a0a0c; font-size: 1.05rem; font-weight: 600; cursor: pointer; touch-action: manipulation; transition: transform .12s ease-out, opacity .25s ease; }
+.btn:hover { text-decoration: none; opacity: .92; }
+.btn:active { transform: scale(.97); }
+.btn:disabled { opacity: .4; cursor: default; }
+.btn.line { margin-top: .6rem; background: transparent; color: var(--text); border: 1px solid rgba(255,255,255,.18); }
+.links { display: flex; flex-wrap: wrap; gap: .3rem 1.4rem; margin-top: 1rem; }
+.link { padding: .4rem 0; border: 0; background: none; color: var(--text-2); font-size: .95rem; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.note { margin-top: .7rem; color: var(--text-2); text-wrap: pretty; }
+.days { display: flex; gap: .5rem; margin: 1rem -1.25rem 0; padding: 2px 1.25rem 4px; overflow-x: auto; scrollbar-width: none; }
+.days::-webkit-scrollbar { display: none; }
+.day { flex: 0 0 auto; min-width: 84px; padding: .6rem .85rem; border: 1px solid var(--line-2); border-radius: 12px; background: var(--surface-2); text-align: center; cursor: pointer; line-height: 1.3; }
+.day b { display: block; font-weight: 600; }
+.day small { font-size: .85rem; color: var(--text-2); }
+.times { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin-top: .85rem; }
+.time { min-height: 52px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--surface-2); font-size: 1.05rem; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; transition: transform .12s ease-out; }
+.time:active { transform: scale(.97); }
+@media (hover: hover) { .time:hover, .day:hover, .chip:hover span { border-color: rgba(255,255,255,.34); } }
+
+.work { max-width: 1180px; margin: 0 auto; padding: 0 clamp(1.2rem, 4vw, 2.6rem) clamp(3rem, 8vh, 5rem); }
+.work h2 { font-size: clamp(1.6rem, 3.4vw, 2.3rem); }
+.cases { display: grid; gap: 1.1rem; margin-top: 1.6rem; }
+.case { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.case img { width: 100%; height: auto; }
+.case div { padding: 1.1rem 1.2rem 1.3rem; }
+.case h3 { font-size: 1.12rem; font-weight: 650; letter-spacing: -0.01em; }
+.case p { margin-top: .3rem; color: var(--text-2); font-size: .95rem; text-wrap: pretty; }
+footer { max-width: 1180px; margin: 0 auto; padding: 1.4rem clamp(1.2rem, 4vw, 2.6rem) 2.2rem; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; justify-content: space-between; font-size: .88rem; color: var(--text-3); }
+footer a { color: var(--text-2); }
+
+@media (min-width: 900px) {
+  .main { grid-template-columns: minmax(0, 1fr) minmax(0, 470px); gap: 4.5rem; }
+  .stats { justify-content: start; gap: 2.6rem; }
+  .stat b { font-size: 1.7rem; }
+  .card { padding: 1.9rem; }
+  .days { margin-inline: -1.9rem; padding-inline: 1.9rem; }
+  .cases { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) { .pane { animation: none; } * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="hero-wrap">
+<div class="hero-bg" aria-hidden="true"></div>
+<header class="top">
+  <a class="brand" href="/">EFCloud</a>
+  <a class="alt" href="mailto:letstalk@efcloud.tech?subject=Mi%20proyecto">Prefiero escribir un mail</a>
+</header>
+
+<main class="main">
+  <section>
+    <p class="eyebrow">Agendá una llamada</p>
+    <h1>Tu proyecto, con alcance y precio por escrito.</h1>
+    <div class="who">
+      <img src="/images/eric-llamada.jpg" width="136" height="136" alt="">
+      <div><b>Una llamada con Eric Frick</b><span>EFCloud · 30 minutos por Google Meet</span></div>
+    </div>
+    <ul class="gets">
+      <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Entendemos qué necesitás y qué tiene que resolver primero.</li>
+      <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Si no somos el equipo indicado, te lo decimos en la llamada.</li>
+      <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Después te mandamos el alcance y el precio por escrito.</li>
+    </ul>
+    <div class="stats">
+      <div class="stat"><b>130+</b><span>proyectos construidos</span></div>
+      <div class="stat"><b>16</b><span>en producción hoy</span></div>
+      <div class="stat"><b>30–60</b><span>días de idea a producción</span></div>
+    </div>
+  </section>
+
+  <section class="card" id="card" aria-live="polite">
+    <!-- 1. Precalificación -->
+    <form class="pane" id="p-form" novalidate>
+      <label class="field"><span>¿Qué querés construir?</span>
+        <input name="build" maxlength="300" autocomplete="off" placeholder="Ej.: pedidos online para mi fábrica"></label>
+      <p class="err" data-for="build"></p>
+      <label class="field"><span>Empresa o web <i>(opcional)</i></span>
+        <input name="business" maxlength="120" autocomplete="organization" placeholder="Ej.: Plásticos Norte"></label>
+      <fieldset><legend>¿En qué etapa estás?</legend>
+        <div class="chips three">
+          <label class="chip"><input type="radio" name="stage" value="idea"><span>Es una idea</span></label>
+          <label class="chip"><input type="radio" name="stage" value="clientes"><span>Tengo clientes</span></label>
+          <label class="chip"><input type="radio" name="stage" value="facturando"><span>Ya facturo</span></label>
+        </div>
+        <p class="err" data-for="stage"></p>
+      </fieldset>
+      <fieldset><legend>Presupuesto en dólares</legend>
+        <div class="chips">
+          <label class="chip"><input type="radio" name="budget" value="menos-5000"><span>Menos de 5.000</span></label>
+          <label class="chip"><input type="radio" name="budget" value="5000-15000"><span>5.000 a 15.000</span></label>
+          <label class="chip"><input type="radio" name="budget" value="15000-30000"><span>15.000 a 30.000</span></label>
+          <label class="chip"><input type="radio" name="budget" value="30000+"><span>Más de 30.000</span></label>
+          <label class="chip full"><input type="radio" name="budget" value="no-sabe"><span>Todavía no sé</span></label>
+        </div>
+        <p class="err" data-for="budget"></p>
+      </fieldset>
+      <label class="field"><span>Nombre</span><input name="name" maxlength="80" autocomplete="name"></label>
+      <p class="err" data-for="name"></p>
+      <label class="field"><span>Mail</span><input name="email" type="email" inputmode="email" maxlength="120" autocomplete="email"></label>
+      <p class="err" data-for="email"></p>
+      <label class="field"><span>WhatsApp</span><input name="phone" type="tel" inputmode="tel" maxlength="30" autocomplete="tel" placeholder="11 2345 6789"></label>
+      <p class="err" data-for="phone"></p>
+      <label class="hp" aria-hidden="true">Sitio web<input name="website" tabindex="-1" autocomplete="off"></label>
+      <button class="btn" type="submit">Ver horarios disponibles</button>
+    </form>
+
+    <!-- 2. Menos de USD 5.000: un sitio web sí, un sistema a medida no -->
+    <div class="pane" id="p-small" hidden>
+      <h2 tabindex="-1">Con ese presupuesto, lo que sí podemos hacer es tu sitio web.</h2>
+      <p class="note">Los sitios arrancan en USD 300. Un sistema o una app a medida quedan por encima de USD 5.000.</p>
+      <a class="btn" id="wa" target="_blank" rel="noopener">Quiero mi sitio web</a>
+      <button class="btn line" type="button" id="small-go">Es un sistema, quiero la llamada</button>
+      <div class="links"><button class="link" type="button" data-back>Volver al formulario</button></div>
+    </div>
+
+    <!-- 3. Horarios -->
+    <div class="pane" id="p-slots" hidden>
+      <h2 tabindex="-1">Elegí día y hora.</h2>
+      <p class="note" id="slots-note">Hora de Argentina.</p>
+      <div class="days" id="days" role="group" aria-label="Día"></div>
+      <div class="times" id="times" role="group" aria-label="Horario"></div>
+      <p class="err" id="slots-err" role="alert"></p>
+      <button class="btn" type="button" id="book" disabled>Agendar la llamada</button>
+      <div class="links">
+        <button class="link" type="button" id="none">Ningún horario me sirve</button>
+        <button class="link" type="button" data-back>Volver al formulario</button>
+      </div>
+    </div>
+
+    <!-- 4. Listo -->
+    <div class="pane" id="p-done" hidden>
+      <h2 tabindex="-1" id="done-title"></h2>
+      <p class="note" id="done-text"></p>
+    </div>
+  </section>
+</main>
+</div>
+
+<section class="work" aria-labelledby="work-title">
+    <h2 id="work-title">Sistemas que hicimos y hoy están funcionando.</h2>
+    <div class="cases">
+      <article class="case"><img src="/images/portfolio/natural-nutrition-desktop.jpg" width="1440" height="900" loading="lazy" alt="Sistema de Natural Nutrition"><div><h3>Natural Nutrition</h3><p>Producción, stock y ventas de una marca de suplementos, sincronizados con Mercado Libre y su tienda.</p></div></article>
+      <article class="case"><img src="/images/portfolio/asener-desktop.jpg" width="1440" height="900" loading="lazy" alt="Sistema de planta de Asener"><div><h3>Asener</h3><p>La planta de una fábrica de inyección plástica: turnos, máquinas, materia prima y trazabilidad por lote.</p></div></article>
+      <article class="case"><img src="/images/portfolio/gymhero-panel.webp" width="1440" height="900" loading="lazy" alt="Panel de GymHero"><div><h3>GymHero</h3><p>Nuestro sistema para gimnasios: cuotas, accesos y rutinas, con app para iPhone y Android.</p></div></article>
+    </div>
+</section>
+
+<footer><span>EFCloud · Buenos Aires</span><a href="/privacy">Privacidad</a></footer>
+
+<script>
+(function () {
+  'use strict';
+  var API = 'https://api.sales.efcloud.tech/api/public/';
+  var $ = function (id) { return document.getElementById(id); };
+  var form = $('p-form'), data = null, agenda = null, dayIx = 0, slot = null, loading = null;
+  var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+  // De qué anuncio vino: los links de Meta llevan {{ad.id}} en utm_content. El último y el primero, 90 días.
+  var KEY = 'ef_ads', DAYS = 90 * 864e5;
+  function attribution() {
+    var q = new URLSearchParams(location.search), now = Date.now(), saved = {};
+    try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
+    if (saved.at && now - saved.at > DAYS) saved = {};
+    if (q.get('utm_content') || q.get('utm_source')) {
+      saved = { at: now, src: q.get('utm_source'), med: q.get('utm_medium'), camp: q.get('utm_campaign'), ad: q.get('utm_content'),
+        fbclid: q.get('fbclid'), first: saved.first || q.get('utm_content') };
+      try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
+    }
+    var fbp = (document.cookie.match(/(?:^|; )_fbp=([^;]+)/) || [])[1];
+    return { utmSource: saved.src, utmMedium: saved.med, utmCampaign: saved.camp, utmContent: saved.ad, fbclid: saved.fbclid, fbp: fbp, firstUtmContent: saved.first };
+  }
+  var from = attribution();
+
+  function show(id) {
+    ['p-form', 'p-small', 'p-slots', 'p-done'].forEach(function (p) { $(p).hidden = p !== id; });
+    var h = $(id).querySelector('h2');
+    if (h) h.focus({ preventScroll: true });
+    var top = $('card').getBoundingClientRect().top;
+    if (top < 0 || top > innerHeight * .5) scrollTo({ top: scrollY + top - 16, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+  function cap(s) { return s ? s[0].toUpperCase() + s.slice(1) : s; }
+  function val(n) { var el = form.elements[n]; return (el && el.value || '').trim(); }
+
+  function check() {
+    var errs = {
+      build: val('build').length < 8 ? 'Contanos un poco más, con una frase alcanza.' : '',
+      stage: val('stage') ? '' : 'Elegí una opción.',
+      budget: val('budget') ? '' : 'Elegí una opción. Si no sabés, marcá "Todavía no sé".',
+      name: val('name').length < 2 ? 'Decinos tu nombre.' : '',
+      email: EMAIL.test(val('email')) ? '' : 'Revisá tu mail: ahí te llega el link de la llamada.',
+      phone: val('phone').replace(/\D/g, '').length < 8 ? 'Revisá el número, con código de área.' : ''
+    }, first = null;
+    Object.keys(errs).forEach(function (k) {
+      form.querySelector('[data-for="' + k + '"]').textContent = errs[k];
+      var el = form.elements[k], node = el instanceof RadioNodeList ? el[0] : el;
+      node.setAttribute('aria-invalid', errs[k] ? 'true' : 'false');
+      if (errs[k] && !first) first = node;
+    });
+    if (first) { first.focus(); return false; }
+    return true;
+  }
+  form.addEventListener('input', function (e) {
+    var p = form.querySelector('[data-for="' + e.target.name + '"]');
+    if (p) p.textContent = '';
+  });
+
+  // La agenda se pide apenas empieza a completar, para que al llegar ya esté.
+  function load() {
+    loading = loading || fetch(API + 'demo-booking/slots?productKey=efcloud').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    return loading;
+  }
+  form.addEventListener('focusin', load, { once: true });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!check()) return;
+    data = { name: val('name'), email: val('email'), phone: val('phone'), business: val('business') || undefined, website: val('website') || undefined,
+      build: val('build'), stage: val('stage'), budget: val('budget') };
+    if (data.budget === 'menos-5000') {
+      $('wa').href = 'https://wa.me/5491169370050?text=' + encodeURIComponent('Hola Eric! Soy ' + data.name + '. Quiero un sitio web: ' + data.build);
+      show('p-small');
+      return;
+    }
+    openSlots();
+  });
+  $('small-go').addEventListener('click', openSlots);
+  document.querySelectorAll('[data-back]').forEach(function (b) { b.addEventListener('click', function () { show('p-form'); }); });
+
+  function setDays(days) {
+    agenda = (days || []).map(function (d) { return { label: d.label, rel: d.rel, slots: d.slots.filter(function (s) { return !s.busy; }) }; })
+      .filter(function (d) { return d.slots.length; });
+    dayIx = 0; slot = null;
+  }
+  function openSlots() {
+    show('p-slots');
+    $('slots-err').textContent = '';
+    $('slots-note').textContent = 'Buscando horarios…';
+    $('days').textContent = ''; $('times').textContent = ''; $('book').disabled = true;
+    load().then(function (r) {
+      setDays(r && r.available ? r.days : []);
+      if (!agenda.length) { loading = null; request(true); return; }
+      draw();
+    });
+  }
+  function draw() {
+    $('slots-note').textContent = 'Hora de Argentina.';
+    var days = $('days'), times = $('times');
+    days.textContent = ''; times.textContent = '';
+    agenda.forEach(function (d, i) {
+      var b = document.createElement('button'), t = document.createElement('b'), s = document.createElement('small');
+      b.type = 'button'; b.className = 'day'; b.setAttribute('aria-pressed', i === dayIx);
+      var parts = d.label.split(' ');
+      t.textContent = d.rel || cap(parts[0]); s.textContent = d.rel ? d.label : parts.slice(1).join(' ');
+      b.append(t, s);
+      b.onclick = function () { dayIx = i; slot = null; draw(); };
+      days.append(b);
+    });
+    agenda[dayIx].slots.forEach(function (s) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'time'; b.textContent = s.time; b.setAttribute('aria-pressed', slot === s.start);
+      b.onclick = function () { slot = s.start; draw(); };
+      times.append(b);
+    });
+    $('book').disabled = !slot;
+  }
+
+  function post(path, body) {
+    return fetch(API + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, status: r.status, j: j }; }); })
+      .catch(function () { return { ok: false, status: 0, j: {} }; });
+  }
+  function done(title, text) { $('done-title').textContent = title; $('done-text').textContent = text; show('p-done'); }
+  function fail(r) {
+    $('slots-err').textContent = r.status === 429 ? 'Recibimos varios pedidos seguidos. Probá de nuevo en unos minutos.'
+      : r.j.error || 'No pudimos agendar. Revisá tu conexión y probá de nuevo.';
+  }
+
+  $('book').addEventListener('click', function () {
+    if (!slot) return;
+    var btn = this; btn.disabled = true; btn.textContent = 'Agendando…'; $('slots-err').textContent = '';
+    post('demo-booking', { productKey: 'efcloud', name: data.name, phone: data.phone, email: data.email, business: data.business,
+      answers: { build: data.build, stage: data.stage, budget: data.budget }, slot: slot, page: location.pathname, attribution: from, website: data.website })
+      .then(function (r) {
+        btn.textContent = 'Agendar la llamada'; btn.disabled = false;
+        if (r.ok) {
+          if (r.j.already) done('Ya tenés una llamada agendada.', 'El link está en la invitación que te llegó al mail.');
+          else done('Listo' + (r.j.when ? '. La llamada es ' + r.j.when + '.' : '.'), 'Te llega la invitación al mail con el link de Google Meet.');
+          return;
+        }
+        if (r.j.agendaOff) { request(true); return; }
+        if (r.j.days) { setDays(r.j.days); loading = null; if (!agenda.length) { request(true); return; } draw(); }
+        fail(r);
+      });
+  });
+
+  // Sin horario que le sirva (o sin agenda): queda el pedido y lo coordina Eric.
+  var STAGE = { idea: 'Es una idea', clientes: 'Tiene clientes', facturando: 'Ya factura' };
+  function request(auto) {
+    $('slots-err').textContent = '';
+    if (auto) $('slots-note').textContent = 'No quedan horarios esta semana. Guardando tu pedido…';
+    post('landing-leads', { productKey: 'efcloud', name: data.name, phone: data.phone, email: data.email, business: data.business,
+      size: STAGE[data.stage], plan: 'USD ' + data.budget, message: data.build, page: location.pathname + '#sin-horario', attribution: from, website: data.website })
+      .then(function (r) {
+        if (r.ok) done('Listo, ' + data.name.split(' ')[0] + '.', 'Te escribe Eric por WhatsApp o por mail para coordinar un horario.');
+        else fail(r);
+      });
+  }
+  $('none').addEventListener('click', function () { request(false); });
+})();
+</script>
+</body>
+</html>

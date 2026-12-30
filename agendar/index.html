@@ -22,6 +22,12 @@
 !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
 fbq('set','autoConfig',false,'1058853857247316');fbq('init','1058853857247316');fbq('track','PageView');
 </script>
+<!-- Etiqueta de Google Ads (EFCloud). Sin conversiones mejoradas: no se le pasan nombre, mail ni teléfono -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-18664444861"></script>
+<script>
+window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
+gtag('js',new Date());gtag('config','AW-18664444861',{allow_enhanced_conversions:false});
+</script>
 <style>
 /* Agenda de llamadas: el formulario pregunta qué quiere construir y en qué etapa está, y recién después muestra los
    horarios. Mismo estilo que las placas de EFCloud: azul noche con resplandor y cuadrícula, Inter y una
@@ -257,12 +263,14 @@ footer a { color: var(--text-2); }
   }
   var from = attribution();
 
-  // Meta aprende de estos avisos: Lead al completar el formulario y Schedule al reservar. Sin nombre, mail ni teléfono.
-  var sent = {};
+  // Meta y Google Ads aprenden de estos avisos: Lead al completar el formulario y Schedule al reservar. Sin nombre, mail ni teléfono.
+  // En Google Ads, Schedule es "Llamada agendada" (principal) y Lead es "Envío de formulario" (secundaria).
+  var sent = {}, GOOGLE = { Lead: 'AW-18664444861/g1pvCI6C4dcdEL2n88NF', Schedule: 'AW-18664444861/Kc2TCL-O89cdEL2n88NF' };
   function track(name) {
     if (sent[name]) return;
     sent[name] = 1;
     try { fbq('track', name, data ? { content_category: data.stage } : {}); } catch (e) {}
+    try { gtag('event', 'conversion', { send_to: GOOGLE[name] }); } catch (e) {}
   }
 
   function show(id) {

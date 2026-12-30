@@ -22,6 +22,8 @@
 !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
 fbq('set','autoConfig',false,'1058853857247316');fbq('init','1058853857247316');fbq('track','PageView');
 </script>
+<!-- Grabación propia de las visitas (ver la política de privacidad) -->
+<script src="/js/visitas.js" defer></script>
 <!-- Etiqueta de Google Ads (EFCloud). Sin conversiones mejoradas: no se le pasan nombre, mail ni teléfono -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=AW-18664444861"></script>
 <script>
@@ -237,7 +239,7 @@ footer a { color: var(--text-2); }
     </div>
 </section>
 
-<footer><span>Buenos Aires → LATAM</span><a href="/privacy">Privacidad</a></footer>
+<footer><span>Buenos Aires → LATAM</span><span>Guardamos cómo se usa esta página para mejorarla. <a href="/privacy">Privacidad</a></span></footer>
 
 <script>
 (function () {
@@ -283,6 +285,10 @@ footer a { color: var(--text-2); }
     try { gtag('event', 'conversion', { send_to: GOOGLE[name] }); } catch (e) {}
   }
 
+  // Pasos para la grabación de la visita (js/visitas.js): si no está grabando, no hacen nada.
+  function step(name, detail) { (window.efVisita = window.efVisita || []).push([name, detail]); }
+  function visit() { return window.efVisita && window.efVisita.id || undefined; }
+
   function show(id) {
     ['p-form', 'p-slots', 'p-done'].forEach(function (p) { $(p).hidden = p !== id; });
     var h = $(id).querySelector('h2');
@@ -307,7 +313,10 @@ footer a { color: var(--text-2); }
       node.setAttribute('aria-invalid', errs[k] ? 'true' : 'false');
       if (errs[k] && !first) first = node;
     });
-    if (first) { first.focus(); return false; }
+    if (first) {
+      step('errores', { campos: Object.keys(errs).filter(function (k) { return errs[k]; }) });
+      first.focus(); return false;
+    }
     return true;
   }
   form.addEventListener('input', function (e) {
@@ -355,7 +364,7 @@ footer a { color: var(--text-2); }
     track('Lead');
     openSlots();
   });
-  document.querySelectorAll('[data-back]').forEach(function (b) { b.addEventListener('click', function () { show('p-form'); }); });
+  document.querySelectorAll('[data-back]').forEach(function (b) { b.addEventListener('click', function () { step('volvio_al_formulario'); show('p-form'); }); });
 
   function setDays(days) {
     agenda = (days || []).map(function (d) { return { label: d.label, rel: d.rel, slots: d.slots.filter(function (s) { return !s.busy; }) }; })
@@ -369,7 +378,8 @@ footer a { color: var(--text-2); }
     $('days').textContent = ''; $('times').textContent = ''; $('book').disabled = true;
     load().then(function (r) {
       setDays(r && r.available ? r.days : []);
-      if (!agenda.length) { loading = null; request(true); return; }
+      if (!agenda.length) { loading = null; step('sin_horarios'); request(true); return; }
+      step('horarios', { dias: agenda.length, horarios: agenda.reduce(function (n, d) { return n + d.slots.length; }, 0) });
       draw();
     });
   }
@@ -389,7 +399,7 @@ footer a { color: var(--text-2); }
     agenda[dayIx].slots.forEach(function (s) {
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'time'; b.textContent = country === 'AR' ? s.time : local(s.start, { hour: '2-digit', minute: '2-digit' }); b.setAttribute('aria-pressed', slot === s.start);
-      b.onclick = function () { slot = s.start; draw(); };
+      b.onclick = function () { slot = s.start; step('hora', { horario: slot }); draw(); };
       times.append(b);
     });
     $('book').disabled = !slot;
@@ -402,6 +412,7 @@ footer a { color: var(--text-2); }
   }
   function done(title, text) { $('done-title').textContent = title; $('done-text').textContent = text; show('p-done'); }
   function fail(r) {
+    step('error_envio', { estado: r.status, texto: r.j.error });
     $('slots-err').textContent = r.status === 429 ? 'Recibimos varios pedidos seguidos. Probá de nuevo en unos minutos.'
       : r.j.error || 'No pudimos agendar. Revisá tu conexión y probá de nuevo.';
   }
@@ -410,11 +421,12 @@ footer a { color: var(--text-2); }
     if (!slot) return;
     var btn = this; btn.disabled = true; btn.textContent = 'Agendando…'; $('slots-err').textContent = '';
     post('demo-booking', { productKey: 'efcloud', name: data.name, phone: data.phone, email: data.email, business: data.business,
-      answers: { build: data.build, stage: data.stage }, slot: slot, page: page(), attribution: from, website: data.website })
+      answers: { build: data.build, stage: data.stage }, slot: slot, page: page(), attribution: from, website: data.website, visit: visit() })
       .then(function (r) {
         btn.textContent = 'Agendar la llamada'; btn.disabled = false;
         if (r.ok) {
           track('Schedule');
+          step('agendo', { horario: slot });
           if (r.j.already) done('Ya tenés una llamada agendada.', 'El link está en la invitación que te llegó al mail.');
           else done('Listo' + (r.j.when ? '. La llamada es ' + (country === 'AR' ? r.j.when : 'el ' + local(slot, { weekday: 'long', day: 'numeric' }).replace(',', '') + ' a las ' + local(slot, { hour: '2-digit', minute: '2-digit' }) + ', ' + COUNTRIES[country].hour) + '.' : '.'), 'Te llega la invitación al mail con el link de Google Meet.');
           return;
@@ -431,8 +443,9 @@ footer a { color: var(--text-2); }
     $('slots-err').textContent = '';
     if (auto) $('slots-note').textContent = 'No quedan horarios esta semana. Guardando tu pedido…';
     post('landing-leads', { productKey: 'efcloud', name: data.name, phone: data.phone, email: data.email, business: data.business,
-      size: STAGE[data.stage], message: data.build, page: page('#sin-horario'), attribution: from, website: data.website })
+      size: STAGE[data.stage], message: data.build, page: page('#sin-horario'), attribution: from, website: data.website, visit: visit() })
       .then(function (r) {
+        if (r.ok) step('pidio_contacto', { sinHorarios: !!auto });
         if (r.ok) done('Listo, ' + data.name.split(' ')[0] + '.', 'Te escribe Eric por WhatsApp o por mail para coordinar un horario.');
         else fail(r);
       });

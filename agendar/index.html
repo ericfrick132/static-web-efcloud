@@ -247,13 +247,17 @@ footer a { color: var(--text-2); }
   var form = $('p-form'), data = null, agenda = null, dayIx = 0, slot = null, loading = null;
   var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-  // De qué anuncio vino: los links de Meta llevan {{ad.id}} en utm_content. El último y el primero, 90 días.
+  // De qué anuncio vino: los links de Meta llevan {{ad.id}} en utm_content y los de Google Ads, gclid (o gbraid/wbraid)
+  // y el id de la campaña. El último y el primero, 90 días.
   var KEY = 'ef_ads', DAYS = 90 * 864e5;
   function attribution() {
     var q = new URLSearchParams(location.search), now = Date.now(), saved = {};
     try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
     if (saved.at && now - saved.at > DAYS) saved = {};
-    if (q.get('utm_content') || q.get('utm_source')) {
+    if (q.get('gclid') || q.get('gbraid') || q.get('wbraid')) {
+      saved = { at: now, src: 'google', med: 'cpc', camp: q.get('gad_campaignid') || q.get('utm_campaign'), first: saved.first };
+      try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
+    } else if (q.get('utm_content') || q.get('utm_source')) {
       saved = { at: now, src: q.get('utm_source'), med: q.get('utm_medium'), camp: q.get('utm_campaign'), ad: q.get('utm_content'),
         fbclid: q.get('fbclid'), first: saved.first || q.get('utm_content') };
       try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
@@ -262,6 +266,12 @@ footer a { color: var(--text-2); }
     return { utmSource: saved.src, utmMedium: saved.med, utmCampaign: saved.camp, utmContent: saved.ad, fbclid: saved.fbclid, fbp: fbp, firstUtmContent: saved.first };
   }
   var from = attribution();
+  // sales-hub muestra la página en "Pedidos web" y en las notas del lead: ahí se ve si la llamada vino de Google Ads.
+  var CAMPAIGNS = { 24680363987: 'Desarrollo de software', 24675626145: 'Sistema de gestión' };
+  function page(hash) {
+    var ads = from.utmSource === 'google' && from.utmMedium === 'cpc', camp = CAMPAIGNS[from.utmCampaign];
+    return location.pathname + (hash || '') + (ads ? ' (Google Ads' + (camp ? ', ' + camp : '') + ')' : '');
+  }
 
   // Meta y Google Ads aprenden de estos avisos: Lead al completar el formulario y Schedule al reservar. Sin nombre, mail ni teléfono.
   // En Google Ads, Schedule es "Llamada agendada" (principal) y Lead es "Envío de formulario" (secundaria).
@@ -400,7 +410,7 @@ footer a { color: var(--text-2); }
     if (!slot) return;
     var btn = this; btn.disabled = true; btn.textContent = 'Agendando…'; $('slots-err').textContent = '';
     post('demo-booking', { productKey: 'efcloud', name: data.name, phone: data.phone, email: data.email, business: data.business,
-      answers: { build: data.build, stage: data.stage }, slot: slot, page: location.pathname, attribution: from, website: data.website })
+      answers: { build: data.build, stage: data.stage }, slot: slot, page: page(), attribution: from, website: data.website })
       .then(function (r) {
         btn.textContent = 'Agendar la llamada'; btn.disabled = false;
         if (r.ok) {
@@ -421,7 +431,7 @@ footer a { color: var(--text-2); }
     $('slots-err').textContent = '';
     if (auto) $('slots-note').textContent = 'No quedan horarios esta semana. Guardando tu pedido…';
     post('landing-leads', { productKey: 'efcloud', name: data.name, phone: data.phone, email: data.email, business: data.business,
-      size: STAGE[data.stage], message: data.build, page: location.pathname + '#sin-horario', attribution: from, website: data.website })
+      size: STAGE[data.stage], message: data.build, page: page('#sin-horario'), attribution: from, website: data.website })
       .then(function (r) {
         if (r.ok) done('Listo, ' + data.name.split(' ')[0] + '.', 'Te escribe Eric por WhatsApp o por mail para coordinar un horario.');
         else fail(r);
